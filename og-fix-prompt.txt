@@ -1,0 +1,269 @@
+Please fix the Open Graph and page metadata issues reported by opengraph.xyz for the Majestic web app.
+
+Project folder:
+
+C:\dev\majestic
+
+Before making changes:
+
+1. Inspect the current app structure.
+2. Find where the HTML title, meta description, Open Graph tags, Twitter card tags, favicon, and social preview image are defined.
+3. Reuse the project’s existing framework and conventions.
+4. Do not add a metadata library unless the current project architecture genuinely requires one.
+
+The reported issues are:
+
+1. The Open Graph image is missing meaningful conversion text or a call to action.
+2. The existing Open Graph image has the wrong dimensions: 350 × 284.
+3. The page title is too short at only 8 characters.
+4. `og:site_name` is missing.
+
+A new social preview image has already been created. Locate the new 1200 × 630 image in the project assets. If it has not yet been copied into the project, tell me the exact destination path and filename you expect before proceeding.
+
+Use this preferred asset path and filename unless the project already has a better established convention:
+
+"C:\dev\majestic\public\og-cover.png"
+
+The final image must be exactly:
+
+1200 × 630 pixels
+
+Do not use the old 350 × 284 image.
+
+## Required page metadata
+
+Use the following metadata unless the deployed production URL already suggests a necessary correction.
+
+### HTML page title
+
+Set:
+
+Majestic — Live Git Activity Transit Map for GitHub
+
+This is intentionally more descriptive than simply “Majestic”.
+
+### Meta description
+
+Set:
+
+Watch public GitHub repository activity come alive as an animated Metro or Retro transit map. No account, API key, telemetry, or hosted database.
+
+### Open Graph title
+
+Set:
+
+Majestic — Watch GitHub Activity Come Alive
+
+### Open Graph description
+
+Set:
+
+Turn branches, commits, pull requests, reviews, checks, merges, releases, and deployments into a living animated transit map.
+
+### Open Graph site name
+
+Set:
+
+Majestic
+
+### Open Graph type
+
+Set:
+
+website
+
+### Open Graph image
+
+Set the image URL to the new 1200 × 630 card:
+
+"C:\dev\majestic\public\og-cover.png"
+
+However, the actual rendered `og:image` value should be an absolute production URL, not a relative path.
+
+Use the app’s existing production-site constant or environment variable if one exists.
+
+If no production URL is currently configured, add a single clearly named site URL constant or Vite environment variable such as:
+
+VITE_SITE_URL
+
+Use a safe local-development fallback only for development, but document that the production deployment must define the real public URL.
+
+Do not invent a production domain.
+
+Build the final value as:
+
+${SITE_URL}/og/og-cover.png
+
+### Open Graph image dimensions
+
+Add:
+
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+### Open Graph image type
+
+Add:
+
+<meta property="og:image:type" content="image/png" />
+
+### Open Graph image alternative text
+
+Add:
+
+<meta
+  property="og:image:alt"
+  content="Majestic, a live GitHub activity transit map with animated branches, pull requests, checks, merges, releases, and deployments."
+/>
+
+### Open Graph URL
+
+Add or correct:
+
+<meta property="og:url" content="<absolute production URL>" />
+
+### Twitter card metadata
+
+Add or verify:
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Majestic — Watch GitHub Activity Come Alive" />
+<meta
+  name="twitter:description"
+  content="Turn public GitHub repository activity into a living animated Metro or Retro transit map."
+/>
+<meta
+  name="twitter:image"
+  content="<absolute production URL>/og/og-cover.png"
+/>
+<meta
+  name="twitter:image:alt"
+  content="Majestic, a live GitHub activity transit map with animated branches, pull requests, checks, merges, releases, and deployments."
+/>
+
+Do not add `twitter:site` or `twitter:creator` unless a real official account is already configured.
+
+## Conversion text and call to action
+
+The Open Graph image itself should contain a clear benefit statement and visible call to action.
+
+The new card should visibly include wording equivalent to:
+
+Watch your repository come alive.
+
+and one clear CTA such as:
+
+Enter a public GitHub repository
+
+or:
+
+View the live demo
+
+Do not try to solve this warning only through HTML metadata. The call to action must be visible inside the actual 1200 × 630 image.
+
+Inspect the selected image and confirm that it contains both:
+
+- A clear product benefit
+- A clear action the viewer can take
+
+If the supplied image does not contain those, do not silently use it. Report the issue and identify the exact text that should be added to the image.
+
+## Canonical URL
+
+Add or verify a canonical URL:
+
+<link rel="canonical" href="<absolute production URL>" />
+
+The canonical URL and `og:url` must use the same base production URL.
+
+## Framework handling
+
+If this is a standard Vite single-page React application, update `index.html`.
+
+If metadata is dynamically managed elsewhere, use the project’s existing metadata mechanism.
+
+Do not introduce client-side-only metadata changes that social crawlers will fail to see. Open Graph metadata must exist in the initial HTML returned to crawlers.
+
+## Image verification
+
+Verify the real file dimensions rather than relying on its filename.
+
+Confirm:
+
+- Width: 1200
+- Height: 630
+- Format: PNG, JPEG, or WebP supported by social platforms
+- File is publicly available in the production build
+- Image URL does not return the SPA HTML fallback
+- Image has a reasonable file size
+- Image is not referenced through a `src/` import that produces an unpredictable hashed URL unless metadata generation resolves the final absolute URL
+
+Prefer a stable public URL:
+
+/og/og-cover.png
+
+## HTML quality
+
+Ensure the document also includes:
+
+<meta name="description" ... />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="<appropriate existing Majestic dark theme colour>" />
+
+Preserve existing favicon and app manifest references unless they are broken.
+
+Avoid duplicate title, description, Open Graph, or Twitter tags.
+
+Remove or replace obsolete metadata that points to the old small image.
+
+## Optional structured data
+
+Add a small JSON-LD block only if it can be done accurately without inventing organisation details.
+
+Suitable type:
+
+WebApplication
+
+Possible properties:
+
+- name: Majestic
+- applicationCategory: DeveloperApplication
+- operatingSystem: Web
+- description
+- url
+
+Do not add ratings, pricing, author identity, or organisation data unless they are factual and already known.
+
+## Validation
+
+After implementation:
+
+1. Run the project’s formatter.
+2. Run lint.
+3. Run type-check.
+4. Run tests.
+5. Run the production build.
+6. Inspect the generated production HTML.
+7. Confirm that all social metadata is present in the initial HTML.
+8. Confirm there are no duplicate tags.
+9. Confirm the old 350 × 284 image is no longer referenced.
+10. Confirm the new image is copied into the production output.
+11. Confirm the image remains exactly 1200 × 630.
+12. Confirm all Open Graph and Twitter image URLs are absolute in production.
+
+If the actual production domain is not available, do not fabricate it. Implement the site URL through the project’s environment configuration and clearly tell me what production value I need to add.
+
+At completion, report:
+
+- Files changed
+- Final HTML title
+- Final meta description
+- Final `og:title`
+- Final `og:description`
+- Final `og:site_name`
+- Final `og:url`
+- Final `og:image`
+- Confirmed image dimensions
+- Whether the CTA is visibly present in the image
+- Environment variable or production URL configuration required
+- Lint, type-check, test, and build results
