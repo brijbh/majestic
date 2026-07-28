@@ -38,6 +38,7 @@ corepack pnpm demo:capture:portrait
 corepack pnpm demo:capture:all
 corepack pnpm demo:capture:metro
 corepack pnpm demo:capture:retro
+corepack pnpm demo:verify:branching
 ```
 
 The workflow starts a local Vite production preview, blocks non-local browser requests, records at the exact viewport, creates a poster, and encodes an H.264/yuv420p MP4. Outputs are stored under `demo/output/`:
@@ -47,6 +48,8 @@ The workflow starts a local Vite production preview, blocks non-local browser re
 - matching `.webm` intermediates and `-poster.png` images
 
 Generated media is ignored because it is large, reproducible output. Only `.gitkeep` is committed.
+
+The branching verifier jumps to deterministic merge moments in both layouts and confirms that fork connectors, illuminated junctions, and crossover trains render before writing ignored diagnostic screenshots.
 
 ## Troubleshooting and known limitations
 

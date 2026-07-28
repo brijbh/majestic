@@ -8,6 +8,7 @@ import {
 import { showcaseRepository } from "../../demo/data/showcase-repository";
 import { parseShowcaseOptions } from "./showcase-query";
 import { restartPlayback } from "./showcase-playback";
+import { mergeProgress, showcaseTopology } from "./showcase-topology";
 import "./showcase.css";
 
 declare global {
@@ -164,6 +165,11 @@ export function Showcase() {
             ))}
           </div>
           <div className="track-network">
+            <BranchConnections
+              branches={visibleBranches}
+              elapsed={elapsed}
+              theme={theme}
+            />
             {visibleBranches.map((branch, index) => (
               <Track
                 key={branch.name}
@@ -277,9 +283,13 @@ function Track({
   const x = Math.min(94, 4 + Math.max(0, elapsed - createdAt) / 760);
   const failed = branchEvents.at(-1)?.status === "failed";
   const merged = branchEvents.at(-1)?.type === "pull-request.merged";
+  const mergeAt = showcaseTopology.find(
+    (item) => item.branch === branch.name,
+  )?.mergeAtMs;
+  const retired = mergeAt !== undefined && elapsed > mergeAt + 2_400;
   return (
     <div
-      className={`showcase-track ${failed ? "is-failed" : ""} ${merged ? "is-merged" : ""}`}
+      className={`showcase-track ${failed ? "is-failed" : ""} ${merged ? "is-merged" : ""} ${retired ? "is-retired" : ""}`}
       style={
         { "--line": branch.color, "--delay": `${index * 80}ms` } as React.CSSProperties
       }
@@ -316,6 +326,108 @@ function Track({
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+function BranchConnections({
+  branches,
+  elapsed,
+  theme,
+}: {
+  branches: readonly (typeof branchMeta)[number][];
+  elapsed: number;
+  theme: string;
+}) {
+  const count = branches.length;
+  const rowY = (name: string) => {
+    const index = branches.findIndex((item) => item.name === name);
+    return index < 0 ? undefined : ((index + 0.5) / count) * 100;
+  };
+
+  return (
+    <div className="branch-connections" aria-hidden="true">
+      {showcaseTopology.map((connection) => {
+        const childY = rowY(connection.branch);
+        const parentY = rowY(connection.parent);
+        if (
+          childY === undefined ||
+          parentY === undefined ||
+          elapsed < connection.forkAtMs
+        )
+          return null;
+        const top = Math.min(childY, parentY);
+        const height = Math.abs(childY - parentY);
+        const progress = mergeProgress(elapsed, connection.mergeAtMs);
+        const merging = progress > 0 && progress < 1;
+        const merged = progress === 1;
+        return (
+          <div key={connection.branch}>
+            <i
+              className={`fork-connector ${childY < parentY ? "fork-up" : "fork-down"}`}
+              style={
+                {
+                  "--fork-x": `${connection.forkX}%`,
+                  "--top-y": `${top}%`,
+                  "--link-height": `${height}%`,
+                  "--branch-color": branches.find(
+                    (item) => item.name === connection.branch,
+                  )?.color,
+                } as React.CSSProperties
+              }
+            />
+            <span
+              className="fork-junction"
+              style={
+                {
+                  left: `${connection.forkX}%`,
+                  top: `${parentY}%`,
+                  "--branch-color": branches.find(
+                    (item) => item.name === connection.branch,
+                  )?.color,
+                } as React.CSSProperties
+              }
+            />
+            {connection.mergeAtMs !== undefined && elapsed >= connection.mergeAtMs ? (
+              <>
+                <i
+                  className={`merge-connector ${merged ? "merge-complete" : ""}`}
+                  style={
+                    {
+                      "--merge-x": `${connection.mergeX}%`,
+                      "--top-y": `${top}%`,
+                      "--link-height": `${height}%`,
+                      "--branch-color": branches.find(
+                        (item) => item.name === connection.branch,
+                      )?.color,
+                    } as React.CSSProperties
+                  }
+                />
+                <span
+                  className={`merge-junction ${merging ? "is-switching" : ""}`}
+                  style={{ left: `${connection.mergeX + 10}%`, top: `${parentY}%` }}
+                />
+                {merging ? (
+                  <span
+                    className={`crossover-train ${theme === "retro" ? "pixel-crossover" : ""}`}
+                    style={{
+                      left: `${connection.mergeX + progress * 10}%`,
+                      top: `${childY + (parentY - childY) * progress}%`,
+                      background: branches.find(
+                        (item) => item.name === connection.branch,
+                      )?.color,
+                    }}
+                  >
+                    {branches
+                      .find((item) => item.name === connection.branch)
+                      ?.short.slice(0, 3)}
+                  </span>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+        );
+      })}
     </div>
   );
 }

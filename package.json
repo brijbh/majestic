@@ -17,7 +17,8 @@
     "demo:capture:portrait": "node demo/capture/capture-showcase.mjs portrait both",
     "demo:capture:all": "node demo/capture/capture-all.mjs",
     "demo:capture:metro": "node demo/capture/capture-showcase.mjs landscape metro",
-    "demo:capture:retro": "node demo/capture/capture-showcase.mjs landscape retro"
+    "demo:capture:retro": "node demo/capture/capture-showcase.mjs landscape retro",
+    "demo:verify:branching": "node demo/capture/verify-branching.mjs"
   },
   "dependencies": {
     "@pixi/react": "^8.0.3",
