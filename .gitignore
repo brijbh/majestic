@@ -11,3 +11,7 @@ coverage
 start-prompt.txt
 
 .vercel
+
+# Generated showcase media
+demo/output/*
+!demo/output/.gitkeep
