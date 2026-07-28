@@ -4,6 +4,10 @@ Git Transit turns public GitHub repository activity into a living transit map. B
 
 Majestic is the internal project name for this V1 implementation.
 
+## Scripted Showcase
+
+Majestic includes a deterministic fictional-repository showcase for interactive demos and reproducible landscape/portrait video capture. See [demo/README.md](demo/README.md) for controls, URL parameters, capture commands, and FFmpeg requirements.
+
 ## Why It Exists
 
 Most repository activity views are tables or timelines. Git Transit is built for a large ambient display where a visitor can understand movement, blockers, and recent shipping activity within a few seconds.
