@@ -57,6 +57,7 @@ export type RepositoryPullRequest = {
   number: number;
   title: string;
   branch: string;
+  baseBranch?: string;
   author: string;
   state: "open" | "closed" | "merged";
   reviewState: "pending" | "approved" | "changes-requested" | "unknown";
@@ -154,9 +155,20 @@ export type TransitEvent = {
   occurredAt: string;
 };
 
+export type TransitConnection = {
+  id: string;
+  pullRequestNumber: number;
+  headBranch: string;
+  baseBranch: string;
+  headLine: TransitLineKind;
+  baseLine: TransitLineKind;
+  state: "open" | "closed" | "merged";
+};
+
 export type TransitMapModel = {
   lines: TransitLine[];
   stations: TransitStation[];
   trains: TransitTrain[];
   events: TransitEvent[];
+  connections: TransitConnection[];
 };

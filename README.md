@@ -2,6 +2,8 @@
 
 Git Transit turns public GitHub repository activity into a living transit map. Branches become lines, pull requests become trains, commits become movement pulses, and releases or deployments become terminal arrivals.
 
+Pull-request head and base branches form the network topology: active work visibly forks from its destination line, while merged pull requests return through illuminated junctions. This is derived from public GitHub data in the browser without an additional topology API request.
+
 Majestic is the internal project name for this V1 implementation.
 
 ## Why It Exists

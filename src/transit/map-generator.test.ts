@@ -25,4 +25,29 @@ describe("generateTransitMap", () => {
     const model = generateTransitMap(demoSnapshot);
     expect(model.trains.some((train) => train.status === "failed")).toBe(true);
   });
+
+  it("derives branch forks and merge returns from pull request bases", () => {
+    const snapshot = structuredClone(demoSnapshot);
+    snapshot.pullRequests[0].baseBranch = "develop";
+    snapshot.pullRequests[3].branch = "feature/legend-refinement";
+    snapshot.pullRequests[3].baseBranch = "main";
+    const model = generateTransitMap(snapshot);
+
+    expect(model.connections).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          pullRequestNumber: 901,
+          headLine: "feature",
+          baseLine: "development",
+          state: "open",
+        }),
+        expect.objectContaining({
+          pullRequestNumber: 887,
+          headLine: "feature",
+          baseLine: "main",
+          state: "merged",
+        }),
+      ]),
+    );
+  });
 });

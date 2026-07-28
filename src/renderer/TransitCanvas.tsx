@@ -3,6 +3,7 @@ import * as PIXI from "pixi.js";
 import { useAppStore } from "../state/app-store";
 import type {
   ThemeName,
+  TransitConnection,
   TransitLine,
   TransitMapModel,
   TransitStage,
@@ -164,8 +165,13 @@ function drawScene(
   drawBackground(scene, width, height, theme, time);
   drawStageHeaders(scene, model, frame, theme);
 
-  const visibleLines = model.lines.filter((line) =>
-    model.trains.some((train) => train.line === line.id),
+  const visibleLines = model.lines.filter(
+    (line) =>
+      model.trains.some((train) => train.line === line.id) ||
+      model.connections.some(
+        (connection) =>
+          connection.headLine === line.id || connection.baseLine === line.id,
+      ),
   );
   const lines = visibleLines.length > 0 ? visibleLines : model.lines.slice(0, 5);
   const lineY = new Map<string, number>();
@@ -181,12 +187,189 @@ function drawScene(
     drawRoute(scene, line, y, model, frame, theme);
   }
 
+  model.connections.slice(0, 8).forEach((connection, index) => {
+    drawConnection(scene, connection, model, lineY, frame, theme, time, index);
+  });
+
   for (const train of model.trains.slice(0, 14)) {
     const line = model.lines.find((item) => item.id === train.line) ?? model.lines[0];
     const y = lineY.get(train.line);
     if (!y) continue;
     drawTrain(scene, train, line, y, model, frame, theme, time, selectTrain);
   }
+}
+
+function drawConnection(
+  scene: PIXI.Container,
+  connection: TransitConnection,
+  model: TransitMapModel,
+  lineY: Map<string, number>,
+  frame: { left: number; right: number; top: number; bottom: number },
+  theme: ThemeName,
+  time: number,
+  index: number,
+) {
+  const headY = lineY.get(connection.headLine);
+  const baseY = lineY.get(connection.baseLine);
+  if (headY === undefined || baseY === undefined || headY === baseY) return;
+
+  const width = frame.right - frame.left;
+  const headLine = model.lines.find((line) => line.id === connection.headLine);
+  const color = Number((headLine?.color ?? "#a5d6ff").replace("#", "0x"));
+  const fork = {
+    start: { x: frame.left + width * 0.04, y: baseY },
+    control1: { x: frame.left + width * 0.1, y: baseY },
+    control2: { x: frame.left + width * 0.16, y: headY },
+    end: { x: frame.left + width * 0.24, y: headY },
+  };
+
+  const forkPath = new PIXI.Graphics();
+  forkPath
+    .moveTo(fork.start.x, fork.start.y)
+    .bezierCurveTo(
+      fork.control1.x,
+      fork.control1.y,
+      fork.control2.x,
+      fork.control2.y,
+      fork.end.x,
+      fork.end.y,
+    )
+    .stroke({
+      color,
+      width: theme === "retro" ? 6 : 4,
+      alpha: connection.state === "closed" ? 0.28 : 0.82,
+    });
+  scene.addChild(forkPath);
+  drawJunction(scene, fork.start.x, fork.start.y, color, theme, false);
+
+  const forkLabel = text(
+    `#${connection.pullRequestNumber}  ${shortBranch(connection.headBranch)} → ${shortBranch(connection.baseBranch)}`,
+    {
+      fill: headLine?.color ?? "#a5d6ff",
+      fontSize: theme === "retro" ? 12 : 11,
+      fontWeight: "700",
+    },
+  );
+  forkLabel.x = fork.end.x + 8;
+  forkLabel.y = headY - 30 - (index % 2) * 14;
+  scene.addChild(forkLabel);
+
+  if (connection.state === "merged") {
+    const merge = {
+      start: { x: frame.left + width * 0.69, y: headY },
+      control1: { x: frame.left + width * 0.75, y: headY },
+      control2: { x: frame.left + width * 0.8, y: baseY },
+      end: { x: frame.left + width * 0.87, y: baseY },
+    };
+    const returnPath = new PIXI.Graphics();
+    returnPath
+      .moveTo(merge.start.x, merge.start.y)
+      .bezierCurveTo(
+        merge.control1.x,
+        merge.control1.y,
+        merge.control2.x,
+        merge.control2.y,
+        merge.end.x,
+        merge.end.y,
+      )
+      .stroke({
+        color: 0x70f298,
+        width: theme === "retro" ? 7 : 5,
+        alpha: 0.92,
+      });
+    scene.addChild(returnPath);
+    drawJunction(scene, merge.end.x, merge.end.y, 0x70f298, theme, true);
+    const phase = (time * 0.22 + (connection.pullRequestNumber % 7) / 7) % 1;
+    const point = cubicPoint(merge, phase);
+    drawConnectionTrain(scene, point.x, point.y, color, theme);
+  } else if (connection.state === "open") {
+    const phase = (time * 0.18 + (connection.pullRequestNumber % 5) / 5) % 1;
+    const point = cubicPoint(fork, phase);
+    drawConnectionTrain(scene, point.x, point.y, color, theme);
+  }
+}
+
+function drawJunction(
+  scene: PIXI.Container,
+  x: number,
+  y: number,
+  color: number,
+  theme: ThemeName,
+  active: boolean,
+) {
+  const junction = new PIXI.Graphics();
+  if (theme === "retro") {
+    junction
+      .rect(x - 9, y - 9, 18, 18)
+      .fill(0x06101d)
+      .stroke({ color, width: active ? 4 : 3 });
+  } else {
+    junction
+      .circle(x, y, 9)
+      .fill(0x06101d)
+      .stroke({ color, width: active ? 4 : 3 });
+    junction.circle(x, y, active ? 17 : 14).stroke({
+      color,
+      width: 2,
+      alpha: active ? 0.5 : 0.22,
+    });
+  }
+  scene.addChild(junction);
+}
+
+function drawConnectionTrain(
+  scene: PIXI.Container,
+  x: number,
+  y: number,
+  color: number,
+  theme: ThemeName,
+) {
+  const train = new PIXI.Graphics();
+  if (theme === "retro") {
+    train
+      .rect(x - 12, y - 8, 24, 16)
+      .fill(color)
+      .stroke({ color: 0x06101d, width: 2 });
+  } else {
+    train
+      .roundRect(x - 14, y - 8, 28, 16, 5)
+      .fill(color)
+      .stroke({
+        color: 0xf0fbff,
+        width: 1,
+      });
+  }
+  scene.addChild(train);
+}
+
+function cubicPoint(
+  curve: {
+    start: { x: number; y: number };
+    control1: { x: number; y: number };
+    control2: { x: number; y: number };
+    end: { x: number; y: number };
+  },
+  t: number,
+) {
+  const inverse = 1 - t;
+  return {
+    x:
+      inverse ** 3 * curve.start.x +
+      3 * inverse ** 2 * t * curve.control1.x +
+      3 * inverse * t ** 2 * curve.control2.x +
+      t ** 3 * curve.end.x,
+    y:
+      inverse ** 3 * curve.start.y +
+      3 * inverse ** 2 * t * curve.control1.y +
+      3 * inverse * t ** 2 * curve.control2.y +
+      t ** 3 * curve.end.y,
+  };
+}
+
+function shortBranch(branch: string) {
+  const parts = branch.split("/");
+  const label = parts.at(-1) ?? branch;
+  return label.length > 18 ? `${label.slice(0, 17)}…` : label;
 }
 
 function drawBackground(

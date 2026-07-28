@@ -402,6 +402,31 @@ h1 {
   background: transparent;
 }
 
+.topology-key {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  color: #b9c7d5;
+  font-size: 0.86rem;
+}
+
+.topology-key span {
+  width: 28px;
+  height: 14px;
+  border-left: 3px solid #7ee787;
+  border-bottom: 3px solid #7ee787;
+  border-radius: 0 0 0 10px;
+}
+
+.topology-key .topology-merge {
+  border-color: #70f298;
+  border-left: 0;
+  border-right: 3px solid #70f298;
+  border-radius: 0 0 10px;
+  box-shadow: 4px 3px 8px rgba(112, 242, 152, 0.25);
+}
+
 .theme-retro .station-key span {
   border-radius: 0;
   border-color: #ffdd55;
@@ -567,7 +592,7 @@ h1 {
 .status-strip {
   border-top: 1px solid var(--panel-border);
   border-bottom: 0;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.65rem;
   overflow: hidden;

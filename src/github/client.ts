@@ -1,5 +1,9 @@
 import { z } from "zod";
-import type { RepositoryRef, RepositorySnapshot } from "../transit/model";
+import type {
+  RepositoryPullRequest,
+  RepositoryRef,
+  RepositorySnapshot,
+} from "../transit/model";
 
 const repoSchema = z.object({
   id: z.number(),
@@ -19,6 +23,7 @@ const prSchema = z.object({
   state: z.string(),
   user: z.object({ login: z.string() }).nullable(),
   head: z.object({ ref: z.string() }),
+  base: z.object({ ref: z.string() }),
   created_at: z.string(),
   updated_at: z.string(),
   merged_at: z.string().nullable().optional(),
@@ -121,20 +126,7 @@ export async function fetchRepositorySnapshot(
       branch: repo.default_branch,
       committedAt: commit.commit.author?.date ?? fetchedAt,
     })),
-    pullRequests: prs.value.map((pr) => ({
-      id: String(pr.id),
-      number: pr.number,
-      title: pr.title,
-      branch: pr.head.ref,
-      author: pr.user?.login ?? "unknown",
-      state: pr.merged_at ? "merged" : pr.state === "open" ? "open" : "closed",
-      reviewState: "unknown",
-      checkState: "unknown",
-      commitCount: 0,
-      url: pr.html_url,
-      createdAt: pr.created_at,
-      updatedAt: pr.updated_at,
-    })),
+    pullRequests: prs.value.map(repositoryPullRequestFromApi),
     workflowRuns: workflows.value.workflow_runs.map((run) => ({
       id: String(run.id),
       name: run.name ?? "Workflow",
@@ -174,6 +166,26 @@ export async function fetchRepositorySnapshot(
       ...workflows.warnings,
       ...contributors.warnings,
     ],
+  };
+}
+
+export function repositoryPullRequestFromApi(
+  pr: z.infer<typeof prSchema>,
+): RepositoryPullRequest {
+  return {
+    id: String(pr.id),
+    number: pr.number,
+    title: pr.title,
+    branch: pr.head.ref,
+    baseBranch: pr.base.ref,
+    author: pr.user?.login ?? "unknown",
+    state: pr.merged_at ? "merged" : pr.state === "open" ? "open" : "closed",
+    reviewState: "unknown",
+    checkState: "unknown",
+    commitCount: 0,
+    url: pr.html_url,
+    createdAt: pr.created_at,
+    updatedAt: pr.updated_at,
   };
 }
 

@@ -3,6 +3,7 @@ import type {
   RepositoryPullRequest,
   RepositorySnapshot,
   TransitEvent,
+  TransitConnection,
   TransitLine,
   TransitMapModel,
   TransitStage,
@@ -84,7 +85,23 @@ export function generateTransitMap(snapshot: RepositorySnapshot): TransitMapMode
   ];
 
   const events = buildEvents(snapshot, trains);
-  return { lines, stations, trains, events };
+  const connections = buildConnections(snapshot.pullRequests);
+  return { lines, stations, trains, events, connections };
+}
+
+function buildConnections(pullRequests: RepositoryPullRequest[]): TransitConnection[] {
+  return pullRequests
+    .filter((pr) => pr.baseBranch && pr.baseBranch !== pr.branch)
+    .slice(0, 10)
+    .map((pr) => ({
+      id: `connection-pr-${pr.number}`,
+      pullRequestNumber: pr.number,
+      headBranch: pr.branch,
+      baseBranch: pr.baseBranch!,
+      headLine: classifyBranch(pr.branch),
+      baseLine: classifyBranch(pr.baseBranch!),
+      state: pr.state,
+    }));
 }
 
 function prToTrain(pr: RepositoryPullRequest): TransitTrain {

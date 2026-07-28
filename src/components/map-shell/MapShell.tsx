@@ -97,6 +97,17 @@ export function MapShell() {
             ))}
           </section>
           <section>
+            <h2>Topology</h2>
+            <div className="topology-key">
+              <span className="topology-fork" />
+              Branch fork
+            </div>
+            <div className="topology-key">
+              <span className="topology-merge" />
+              Merged return
+            </div>
+          </section>
+          <section>
             <h2>Filters</h2>
             {["Show Trains", "Show Labels", "Show Avatars", "Show Merged"].map(
               (item) => (
@@ -159,6 +170,10 @@ export function MapShell() {
             {snapshot.workflowRuns.filter((run) => run.status === "success").length}{" "}
             Passing
           </strong>
+        </div>
+        <div>
+          <small>Branch routes</small>
+          <strong>{model.connections.length}</strong>
         </div>
         <label className="speed-tile">
           <small>Map speed</small>
