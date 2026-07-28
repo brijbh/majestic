@@ -242,16 +242,15 @@ function drawConnection(
   scene.addChild(forkPath);
   drawJunction(scene, fork.start.x, fork.start.y, color, theme, false);
 
-  const forkLabel = text(
-    `#${connection.pullRequestNumber}  ${shortBranch(connection.headBranch)} → ${shortBranch(connection.baseBranch)}`,
-    {
-      fill: headLine?.color ?? "#a5d6ff",
-      fontSize: theme === "retro" ? 12 : 11,
-      fontWeight: "700",
-    },
-  );
-  forkLabel.x = fork.end.x + 8;
-  forkLabel.y = headY - 30 - (index % 2) * 14;
+  const labelColumn = index % 4;
+  const labelRow = Math.floor(index / 4);
+  const forkLabel = text(`#${connection.pullRequestNumber}`, {
+    fill: headLine?.color ?? "#a5d6ff",
+    fontSize: theme === "retro" ? 13 : 12,
+    fontWeight: "700",
+  });
+  forkLabel.x = fork.end.x + 8 + labelColumn * 70;
+  forkLabel.y = headY - 30 - labelRow * 18;
   scene.addChild(forkLabel);
 
   if (connection.state === "merged") {
@@ -364,12 +363,6 @@ function cubicPoint(
       3 * inverse * t ** 2 * curve.control2.y +
       t ** 3 * curve.end.y,
   };
-}
-
-function shortBranch(branch: string) {
-  const parts = branch.split("/");
-  const label = parts.at(-1) ?? branch;
-  return label.length > 18 ? `${label.slice(0, 17)}…` : label;
 }
 
 function drawBackground(
